@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Foundation Health LLC - Billing Portal</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f9f9f9;
+      padding: 20px;
+    }
+    label {
+      font-weight: bold;
+    }
+    input[type="text"], input[type="number"] {
+      padding: 6px;
+      margin: 4px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+    .button-row {
+      margin: 10px 0;
+    }
+    button {
+      padding: 6px 12px;
+      margin-right: 5px;
+      background-color: #1976d2;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #125a9c;
+    }
+    .member {
+      margin-bottom: 10px;
+    }
+    #totalDisplay {
+      margin-top: 15px;
+      font-size: 16px;
+      font-weight: bold;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+  <div>
+    <label>Group Name: <input type="text" id="groupName" /></label>
+  </div>
+
+  <div id="memberList">
+    <label>Members:</label>
+  </div>
+
+  <div class="button-row">
+    <button onclick="addMember()">+ Add Member</button>
+    <button onclick="saveMembers()">💾 Save Group</button>
+    <button onclick="loadMembers()">📂 Load Group</button>
+  </div>
+
+  <div id="totalDisplay">Total Charge: $0.00</div>
+
+  <script>
+    function addMember(name = '', charge = '') {
+      const memberList = document.getElementById('memberList');
+      const div = document.createElement('div');
+      div.className = 'member';
+      div.innerHTML = \`
+        <input type="text" placeholder="Member Name" class="member-name" value="\${name}" />
+        <input type="number" placeholder="Charge ($)" class="member-charge" value="\${charge}" oninput="updateTotal()" />
+        <button onclick="removeMember(this); updateTotal();">✖</button>
+      \`;
+      memberList.appendChild(div);
+      updateTotal();
+    }
+
+    function removeMember(button) {
+      button.parentElement.remove();
+    }
+
+    function saveMembers() {
+      const groupName = document.getElementById('groupName').value.trim();
+      if (!groupName) {
+        alert('Enter a group name first.');
+        return;
+      }
+      const members = Array.from(document.querySelectorAll('.member')).map(row => {
+        const name = row.querySelector('.member-name').value.trim();
+        const charge = parseFloat(row.querySelector('.member-charge').value) || 0;
+        return { name, charge };
+      });
+      localStorage.setItem(\`group_\${groupName}\`, JSON.stringify(members));
+      alert('Group saved.');
+    }
+
+    function loadMembers() {
+      const groupName = document.getElementById('groupName').value.trim();
+      if (!groupName) {
+        alert('Enter a group name to load.');
+        return;
+      }
+      const stored = localStorage.getItem(\`group_\${groupName}\`);
+      if (!stored) {
+        alert('No saved members for this group.');
+        return;
+      }
+      const members = JSON.parse(stored);
+      const memberList = document.getElementById('memberList');
+      memberList.innerHTML = '<label>Members:</label>';
+      members.forEach(m => addMember(m.name, m.charge));
+      updateTotal();
+    }
+
+    function updateTotal() {
+      const charges = document.querySelectorAll('.member-charge');
+      let total = 0;
+      charges.forEach(input => {
+        total += parseFloat(input.value) || 0;
+      });
+      document.getElementById('totalDisplay').textContent = \`Total Charge: $\${total.toFixed(2)}\`;
+    }
+  </script>
+</body>
+</html>
